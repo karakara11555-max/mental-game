@@ -136,11 +136,23 @@
     refresh();
   });
 
-  $('tap-to-continue').addEventListener('click', () => {
+  function continueTurn(event) {
+    // Mobile browsers can miss a synthesized click after a tap. Handle the
+    // touch/pointer release directly and let the state guard suppress the
+    // follow-up click event.
     if (!state.active || !state.awaitingReveal) return;
     state.awaitingReveal = false;
     refresh();
+  }
+
+  $('tap-to-continue').addEventListener('click', continueTurn);
+  $('tap-to-continue').addEventListener('pointerup', (event) => {
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') continueTurn(event);
   });
+  $('tap-to-continue').addEventListener('touchend', (event) => {
+    event.preventDefault();
+    continueTurn(event);
+  }, { passive: false });
 
   $('start-game').addEventListener('click', startGame);
   $('rematch').addEventListener('click', startGame);
