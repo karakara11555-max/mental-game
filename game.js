@@ -14,6 +14,7 @@
     round: 1,
     phase: 'opening',
     pending: null,
+    awaitingReveal: false,
     active: false
   };
   const $ = (id) => document.getElementById(id);
@@ -27,6 +28,7 @@
 
   function refresh() {
     const receiving = state.phase === 'receive';
+    const waitingForTap = state.awaitingReveal;
     for (let i = 0; i < 2; i += 1) {
       $(`player-name-${i}`).textContent = state.names[i];
       $(`hud-name-${i}`).textContent = state.names[i];
@@ -40,11 +42,13 @@
     }
 
     $('round-label').textContent = `ROUND ${state.round}`;
-    $('action-heading').textContent = receiving ? 'ダメージと反撃を入力' : '攻撃セリフ';
-    $('dialogue-speaker').textContent = receiving && state.pending
+    $('action-heading').textContent = receiving
+      ? `${state.names[state.turn]}：ダメージと反撃を入力`
+      : `${state.names[state.turn]}：攻撃セリフ`;
+    $('dialogue-speaker').textContent = (receiving || waitingForTap) && state.pending
       ? state.names[state.pending.attacker]
       : state.names[state.turn];
-    $('dialogue-text').textContent = receiving && state.pending ? state.pending.quote : '';
+    $('dialogue-text').textContent = (receiving || waitingForTap) && state.pending ? state.pending.quote : '';
     $('attack-fields').classList.toggle('hidden', receiving);
     $('damage-fields').classList.toggle('hidden', !receiving);
     $('line').required = !receiving;
@@ -53,7 +57,8 @@
     $('incoming-quote').textContent = receiving && state.pending
       ? `${state.names[state.pending.attacker]}「${state.pending.quote}」`
       : '';
-    $('action-panel').classList.toggle('hidden', !state.active);
+    $('action-panel').classList.toggle('hidden', !state.active || waitingForTap);
+    $('tap-to-continue').classList.toggle('hidden', !state.active || !waitingForTap);
   }
 
   function finish() {
@@ -75,6 +80,7 @@
     state.round = 1;
     state.phase = 'opening';
     state.pending = null;
+    state.awaitingReveal = false;
     state.active = true;
     $('line').value = '';
     $('damage').value = '20';
@@ -95,6 +101,7 @@
       state.pending = { attacker: state.turn, quote };
       state.turn = 1 - state.turn;
       state.phase = 'receive';
+      state.awaitingReveal = true;
       $('line').value = '';
       refresh();
       return;
@@ -115,6 +122,7 @@
     $('reaction').value = '';
     if (state.hp[defender] === 0) {
       state.pending = null;
+      state.awaitingReveal = false;
       refresh();
       finish();
       return;
@@ -122,7 +130,15 @@
 
     state.pending = { attacker: defender, quote: counterLine };
     state.turn = previousAttacker;
+    state.phase = 'receive';
+    state.awaitingReveal = true;
     state.round += 1;
+    refresh();
+  });
+
+  $('tap-to-continue').addEventListener('click', () => {
+    if (!state.active || !state.awaitingReveal) return;
+    state.awaitingReveal = false;
     refresh();
   });
 
