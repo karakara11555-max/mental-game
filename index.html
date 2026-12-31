@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151222">
+  <title>メンタルバトル！</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="メンタルバトル ホーム">🗯️ メンタルバトル！</a>
+      <button id="new-game-top" class="quiet-button" type="button">最初から</button>
+    </header>
+
+    <section id="setup" class="setup-card">
+      <div class="eyebrow">LOCAL 1 VS 1</div>
+      <h1>言葉で勝負！</h1>
+      <p class="intro">攻撃のダメージとセリフを決めて、相手のメンタルを削りきろう。</p>
+      <div class="name-fields">
+        <label>プレイヤー 1<input id="name-one" maxlength="14" value="パグ"></label>
+        <label>プレイヤー 2<input id="name-two" maxlength="14" value="メガネ"></label>
+      </div>
+      <button id="start-game" class="primary-button" type="button">バトル開始</button>
+      <p class="setup-note">1台の端末で交互に入力して対戦。ステージは5種類からランダム。</p>
+    </section>
+
+    <section id="battle" class="battle hidden" aria-live="polite">
+      <div id="arena" class="arena" role="img" aria-label="対戦ステージ">
+        <div class="arena-top"><span id="stage-name">ステージ</span><span class="round-pill" id="round-label">ROUND 1</span></div>
+        <div class="rpg-dialogue"><span id="dialogue-speaker">バトル開始</span><p id="dialogue-text">言葉を選んで、勝負を始めよう！</p></div>
+        <div class="fighters">
+          <article id="fighter-0" class="fighter">
+            <img class="character-sprite pug-sprite" src="assets/pug-final.png" alt="パグのキャラクター">
+            <h2 id="player-name-0">パグ</h2>
+          </article>
+          <div class="versus" aria-hidden="true">VS</div>
+          <article id="fighter-1" class="fighter">
+            <img class="character-sprite glasses-sprite" src="assets/glasses-final.png" alt="メガネのキャラクター">
+            <h2 id="player-name-1">メガネ</h2>
+          </article>
+        </div>
+        <div class="rpg-hud">
+          <div class="hud-player" id="hud-player-0"><div class="hud-icon">🐶</div><div class="hud-info"><strong id="hud-name-0">パグ</strong><div class="hud-bar-row"><span>HP</span><div class="meter"><div id="hp-bar-0" class="meter-fill"></div></div><b id="hp-text-0">100 / 100</b></div></div></div>
+          <div class="hud-player" id="hud-player-1"><div class="hud-icon glasses-icon">◉</div><div class="hud-info"><strong id="hud-name-1">メガネ</strong><div class="hud-bar-row"><span>HP</span><div class="meter"><div id="hp-bar-1" class="meter-fill"></div></div><b id="hp-text-1">100 / 100</b></div></div></div>
+        </div>
+      </div>
+
+      <div class="play-area">
+        <section class="action-panel">
+          <div class="panel-heading"><div><div class="eyebrow">YOUR MOVE</div><h2 id="action-heading">どうする？</h2></div></div>
+          <div id="incoming-quote" class="incoming-quote hidden"></div>
+          <form id="attack-form" class="attack-form">
+            <div id="attack-fields">
+              <label for="line">最初の攻撃セリフ</label>
+              <input id="line" type="text" maxlength="100" required placeholder="例：その作戦、穴だらけだよ！">
+              <button class="primary-button" type="submit">セリフをぶつける</button>
+            </div>
+            <div id="damage-fields" class="hidden">
+              <label for="damage">自分が受けたダメージ</label>
+              <div class="damage-input"><input id="damage" type="number" inputmode="numeric" min="0" max="100" value="20"><span>自分で決めよう</span></div>
+              <label for="reaction">反撃のセリフ</label>
+              <input id="reaction" type="text" maxlength="100" required placeholder="例：その言葉、そっくり返すよ！">
+              <button class="primary-button" type="submit">反撃する</button>
+            </div>
+          </form>
+          <p class="rule-hint">攻撃された側が、受けたダメージを0〜100で決める。</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="result" class="result-card hidden" aria-live="assertive">
+      <div class="result-icon">🏆</div><div class="eyebrow">BATTLE FINISHED</div>
+      <h2 id="winner-text">勝者！</h2><p id="result-copy">ナイスバトル！</p>
+      <button id="rematch" class="primary-button" type="button">新しい部屋を作る</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
