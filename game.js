@@ -15,6 +15,7 @@
     phase: 'opening',
     pending: null,
     awaitingReveal: false,
+    pendingFinish: false,
     active: false
   };
   const $ = (id) => document.getElementById(id);
@@ -48,7 +49,11 @@
     $('dialogue-speaker').textContent = (receiving || waitingForTap) && state.pending
       ? state.names[state.pending.attacker]
       : state.names[state.turn];
-    $('dialogue-text').textContent = (receiving || waitingForTap) && state.pending ? state.pending.quote : '';
+    $('dialogue-text').textContent = (receiving || waitingForTap) && state.pending
+      ? waitingForTap && state.pending.damage !== undefined
+        ? `ダメージ：${state.pending.damage}\n${state.pending.quote}`
+        : state.pending.quote
+      : '';
     $('attack-fields').classList.toggle('hidden', receiving);
     $('damage-fields').classList.toggle('hidden', !receiving);
     $('line').required = !receiving;
@@ -63,6 +68,7 @@
 
   function finish() {
     state.active = false;
+    state.pendingFinish = false;
     const winner = state.hp[0] > 0 ? 0 : 1;
     $('winner-text').textContent = `${state.names[winner]}の勝ち！`;
     $('result-copy').textContent = '相手のメンタルを削りきった！ナイスバトル！';
@@ -81,6 +87,7 @@
     state.phase = 'opening';
     state.pending = null;
     state.awaitingReveal = false;
+    state.pendingFinish = false;
     state.active = true;
     $('line').value = '';
     $('damage').value = '20';
@@ -121,14 +128,14 @@
     state.hp[defender] = Math.max(0, state.hp[defender] - damage);
     $('reaction').value = '';
     if (state.hp[defender] === 0) {
-      state.pending = null;
-      state.awaitingReveal = false;
+      state.pending = { attacker: defender, damage, quote: counterLine };
+      state.pendingFinish = true;
+      state.awaitingReveal = true;
       refresh();
-      finish();
       return;
     }
 
-    state.pending = { attacker: defender, quote: counterLine };
+    state.pending = { attacker: defender, damage, quote: counterLine };
     state.turn = previousAttacker;
     state.phase = 'receive';
     state.awaitingReveal = true;
@@ -142,6 +149,10 @@
     // follow-up click event.
     if (!state.active || !state.awaitingReveal) return;
     state.awaitingReveal = false;
+    if (state.pendingFinish) {
+      finish();
+      return;
+    }
     refresh();
   }
 
